@@ -1,0 +1,251 @@
+swagger: '2.0'
+info:
+  title: CareerPrep AI
+  description: Resume review, mock interviews, career advice, skill gap analysis and study plans.
+  version: '1.0'
+# TODO: replace with your Container App host name (no https://), e.g. careerprep-api.xxxx.eastus.azurecontainerapps.io
+host: YOUR-APP.azurecontainerapps.io
+basePath: /connector
+schemes:
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+securityDefinitions:
+  apiKey:
+    type: apiKey
+    in: header
+    name: X-API-Key
+security:
+  - apiKey: []
+paths:
+  /resume-review:
+    post:
+      operationId: ResumeReview
+      summary: Review a resume against a job description
+      description: Scores the match, lists matched and missing skills and resume improvements. Returns a session_id used by the other actions.
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required: [resume_text, job_description]
+            properties:
+              resume_text:
+                type: string
+                title: Resume text
+                description: Plain text of the resume
+              job_description:
+                type: string
+                title: Job description
+              user_id:
+                type: string
+                title: User ID
+                x-ms-visibility: advanced
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              session_id:
+                type: string
+              review:
+                type: object
+                properties:
+                  match_score:
+                    type: integer
+                  summary:
+                    type: string
+                  resume_skills:
+                    type: array
+                    items: {type: string}
+                  required_skills:
+                    type: array
+                    items: {type: string}
+                  matched_skills:
+                    type: array
+                    items: {type: string}
+                  missing_skills:
+                    type: array
+                    items: {type: string}
+                  strengths:
+                    type: array
+                    items: {type: string}
+                  improvements:
+                    type: array
+                    items: {type: string}
+  /interview:
+    post:
+      operationId: Interview
+      summary: Start a mock interview or answer the current question
+      description: Leave answer empty to start. Provide answer to get a score and the next question.
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required: [session_id]
+            properties:
+              session_id:
+                type: string
+              answer:
+                type: string
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              total: {type: integer}
+              index: {type: integer}
+              question: {type: string}
+              done: {type: boolean}
+              average_score: {type: number}
+              feedback:
+                type: object
+                properties:
+                  score: {type: integer}
+                  feedback: {type: string}
+                  better_answer_tip: {type: string}
+  /career-advice:
+    post:
+      operationId: CareerAdvice
+      summary: Career roadmap, skills and certifications
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            properties:
+              role: {type: string}
+              experience: {type: string}
+              goal: {type: string}
+              question: {type: string}
+              user_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              roadmap: {type: string}
+              skills:
+                type: array
+                items: {type: string}
+              certifications:
+                type: array
+                items: {type: string}
+              learning_plan:
+                type: array
+                items: {type: string}
+  /skill-gap:
+    post:
+      operationId: SkillGap
+      summary: Find missing skills for a target role or certification
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required: [question]
+            properties:
+              question: {type: string}
+              session_id: {type: string}
+              user_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              current_role: {type: string}
+              target_role: {type: string}
+              summary: {type: string}
+              have:
+                type: array
+                items: {type: string}
+              gaps:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    skill: {type: string}
+                    priority: {type: string}
+                    why: {type: string}
+  /study-plan:
+    post:
+      operationId: StudyPlan
+      summary: Weekly study plan from missing skills
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required: [session_id]
+            properties:
+              session_id: {type: string}
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              total_weeks: {type: integer}
+              note: {type: string}
+              weeks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    week: {type: integer}
+                    focus: {type: string}
+                    hours: {type: integer}
+                    skills:
+                      type: array
+                      items: {type: string}
+                    tasks:
+                      type: array
+                      items: {type: string}
+                    resources:
+                      type: array
+                      items: {type: string}
+  /chat:
+    post:
+      operationId: Chat
+      summary: Free-form chat routed by the LangGraph supervisor
+      description: Use as a catch-all. The supervisor picks the resume, interview, career, skill gap or study plan agent.
+      x-ms-visibility: important
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message: {type: string}
+              session_id: {type: string}
+              user_id: {type: string}
+              resume_text: {type: string}
+              job_description: {type: string}
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+            properties:
+              session_id: {type: string}
+              intent: {type: string}
+              reply: {type: string}
