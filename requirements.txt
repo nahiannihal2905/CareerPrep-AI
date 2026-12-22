@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+openai
+python-dotenv
+python-multipart
+pypdf
+chromadb
+pydantic
+langgraph
+azure-identity
+azure-keyvault-secrets
+azure-cosmos

@@ -1,5 +1,4 @@
-# CareerPrep-AI
-Azure OpenAI, LangGraph and RAG-based AI assistant with vector search. 
+# CareerPrep AI
 
 Upload a resume PDF, paste a job description, and get a match score. Then pick Mock interview or Study plan.
 
